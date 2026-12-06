@@ -22,6 +22,7 @@ export const LOCAL_GATEWAY_ORIGIN = (() => {
 export const LOCAL_GATEWAY_CHANNEL_ID = "local-gateway";
 
 export const LOCAL_GATEWAY_MODELS = [
+    { name: "local-tts", capability: "audio" as const, imageInputs: 0 },
     { name: "image-z-image-turbo", capability: "image" as const, imageInputs: 0 },
     { name: "image-krea2-turbo", capability: "image" as const, imageInputs: 0 },
     { name: "image-qwen21", capability: "image" as const, imageInputs: 4 },

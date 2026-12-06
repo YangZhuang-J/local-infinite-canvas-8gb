@@ -203,6 +203,8 @@ const localDefaultChannel: ModelChannel = {
 
 const localImageModel = `${LOCAL_GATEWAY_CHANNEL_ID}::image-z-image-turbo`;
 const localVideoModel = `${LOCAL_GATEWAY_CHANNEL_ID}::video-h3-t2v`;
+// 本地 edge-tts 渠道：开箱即选，不用手动去「偏好设置」挑音频模型。
+const localAudioModel = `${LOCAL_GATEWAY_CHANNEL_ID}::local-tts`;
 
 export const defaultConfig: AiConfig = LOCAL_ONLY
     ? {
@@ -215,7 +217,7 @@ export const defaultConfig: AiConfig = LOCAL_ONLY
           videoModel: localVideoModel,
           videoMode: "text",
           textModel: "",
-          audioModel: "",
+          audioModel: localAudioModel,
           models: LOCAL_GATEWAY_MODEL_VALUES,
           proxyEnabled: false,
       }
@@ -369,9 +371,23 @@ export function resolveModelScript(config: AiConfig, value: string) {
     return findChannelModel(config, value)?.model.script?.trim() || "";
 }
 
+function isLoopbackApiUrl(url: string) {
+    try {
+        const host = new URL(String(url || "")).hostname.toLowerCase();
+        return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "0.0.0.0";
+    } catch {
+        return false;
+    }
+}
+
 function isAiConfigReady(config: AiConfig, model: string) {
     const match = findChannelModel(config, model);
-    return Boolean(match && match.channel.baseUrl.trim() && match.channel.apiKey.trim());
+    if (!match) return false;
+    const baseUrl = match.channel.baseUrl.trim();
+    if (!baseUrl) return false;
+    // 本地网关（127.0.0.1 / localhost）不需要 API Key，留空也算就绪。
+    if (isLoopbackApiUrl(baseUrl)) return true;
+    return Boolean(match.channel.apiKey.trim());
 }
 
 export function suggestPromptCloudApiName(baseUrl: string, model: string) {
